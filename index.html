@@ -1,0 +1,345 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>感謝聆聽 — GV65</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&family=Bebas+Neue&family=Space+Mono&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+
+  <!-- Spline Viewer Web Component (official vanilla embed, no React needed) -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.96/build/spline-viewer.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #09090b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html { font-size: 16px; }
+    @media (max-width: 1920px) { html { font-size: 0.8333vw; } }
+    @media (max-width: 1440px) { html { font-size: 1.1111vw; } }
+    @media (max-width: 1024px) { html { font-size: 1.5625vw; } }
+    @media (max-width:  640px) { html { font-size: 4.4444vw; } }
+
+    /* ── Aceternity Spotlight SVG ── */
+    #spotlight-svg {
+      position: fixed;
+      top: -10%;
+      left: -5%;
+      width: 90%;
+      height: 180%;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* ── Mouse-follow radial spotlight ── */
+    #mouse-glow {
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center,
+        rgba(255,255,255,0.07) 0%,
+        rgba(255,255,255,0.025) 45%,
+        transparent 70%);
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%);
+      left: 50%; top: 50%;
+      transition: left 0.1s ease, top 0.1s ease;
+    }
+
+    /* ── Split stage ── */
+    #stage {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* Subtle vertical divider */
+    #divider {
+      position: fixed;
+      left: 50%;
+      top: 8%;
+      height: 84%;
+      width: 1px;
+      background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(255,255,255,0.09) 25%,
+        rgba(255,255,255,0.09) 75%,
+        transparent 100%);
+      z-index: 9;
+      opacity: 0;
+    }
+
+    /* ── Left panel ── */
+    #left {
+      flex: 0 0 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(2rem, 5vw, 5.5rem) clamp(2rem, 5vw, 5rem);
+      position: relative;
+      z-index: 10;
+    }
+
+    #label {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.55rem, 0.85vw, 0.8rem);
+      letter-spacing: 0.22em;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 2rem;
+      opacity: 0;
+    }
+
+    /* Two-row Chinese layout */
+    #zh { display: flex; flex-direction: column; gap: 0; }
+
+    .zh-row { overflow: hidden; padding-bottom: 0.04em; }
+
+    .ch {
+      display: block;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 900;
+      font-size: clamp(5rem, 9vw, 10rem);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      transform: translateY(112%);
+      opacity: 0;
+    }
+
+    /* Hairline */
+    #hl {
+      width: clamp(10rem, 24vw, 22rem);
+      height: 1px;
+      margin: 1.8rem 0 1.3rem;
+      background: linear-gradient(90deg,
+        #ffffff 0%, rgba(255,255,255,0.35) 55%, transparent 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    /* THANK YOU */
+    #en {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 3.2vw, 3.8rem);
+      letter-spacing: 0.5em;
+      color: rgba(255,255,255,0.7);
+      opacity: 0;
+      line-height: 1;
+    }
+
+    /* ── Right panel: Spline 3D Robot ── */
+    #right {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    spline-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Hide Spline watermark/badge */
+    spline-viewer::part(logo) { display: none !important; }
+
+    /* ── Mobile ── */
+    @media (max-width: 700px) {
+      #stage { flex-direction: column; }
+      #left {
+        flex: 0 0 auto;
+        padding: 2.5rem 2rem 1.5rem;
+        align-items: center;
+        text-align: center;
+      }
+      #zh { align-items: center; }
+      #hl { transform-origin: center; }
+      #right { flex: 1; min-height: 45vh; }
+      #divider { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ch { transform: none !important; opacity: 1 !important; }
+      #hl { transform: none !important; }
+      #en, #label { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Aceternity SVG Spotlight cone from top-left -->
+<svg id="spotlight-svg"
+     xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 3787 2842"
+     fill="none"
+     preserveAspectRatio="xMinYMin meet">
+  <g filter="url(#sp-filter)">
+    <ellipse
+      cx="1924.71" cy="273.501"
+      rx="1924.71"  ry="273.501"
+      transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)"
+      fill="white"
+      fill-opacity="0.21"/>
+  </g>
+  <defs>
+    <filter id="sp-filter"
+            x="0.86" y="0.84"
+            width="3785.16" height="2840.26"
+            filterUnits="userSpaceOnUse"
+            color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur stdDeviation="151" result="blur"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Mouse-follow glow -->
+<div id="mouse-glow"></div>
+
+<!-- Vertical divider -->
+<div id="divider"></div>
+
+<!-- Split stage -->
+<div id="stage">
+
+  <!-- LEFT: Text -->
+  <div id="left">
+    <div id="label">END SIGNAL · GV65 · 2026</div>
+    <div id="zh">
+      <div class="zh-row"><span class="ch" id="ch1">感謝</span></div>
+      <div class="zh-row"><span class="ch" id="ch2">聆聽</span></div>
+    </div>
+    <div id="hl"></div>
+    <div id="en">THANK YOU</div>
+  </div>
+
+  <!-- RIGHT: Spline 3D Robot (official web component, no React) -->
+  <div id="right">
+    <spline-viewer
+      url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+      loading="eager">
+    </spline-viewer>
+  </div>
+
+</div>
+
+<script>
+/* ── Mouse-follow spotlight ── */
+(function () {
+  var glow = document.getElementById('mouse-glow');
+  document.addEventListener('mousemove', function (e) {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+})();
+
+
+/* ══════════════════════════════════════════
+   GSAP Infinite Loop (4-phase)
+   Guard: readyState === 'complete' + setTimeout(reveal, 1800)
+══════════════════════════════════════════ */
+var _started = false;
+
+function reveal() {
+  if (_started) return;
+  _started = true;
+
+  var spotlight = document.getElementById('spotlight-svg');
+  var divider   = document.getElementById('divider');
+  var label     = document.getElementById('label');
+  var chars     = document.querySelectorAll('.ch');
+  var hl        = document.getElementById('hl');
+  var en        = document.getElementById('en');
+
+  /* Initial states */
+  gsap.set([spotlight, divider, label], { opacity: 0 });
+  gsap.set(chars, { y: '112%', opacity: 0 });
+  gsap.set(hl,   { scaleX: 0 });
+  gsap.set(en,   { opacity: 0 });
+
+  var tl = gsap.timeline({ repeat: -1 });
+
+  tl
+    /* PHASE 1 — REVEAL */
+
+    /* Spotlight sweeps in */
+    .to(spotlight, {
+      opacity: 1, x: '6%',
+      duration: 0.95, ease: 'power2.out'
+    })
+    .to(divider, {
+      opacity: 1, duration: 0.5, ease: 'power2.out'
+    }, '<0.35')
+    .to(label, {
+      opacity: 1, duration: 0.375, ease: 'power2.out'
+    }, '<0.2')
+
+    /* Chars slide up */
+    .to(chars, {
+      y: 0, opacity: 1,
+      duration: 0.6,
+      stagger: 0.22,
+      ease: 'expo.out'
+    }, '-=1.0')
+
+    /* Hairline */
+    .to(hl, {
+      scaleX: 1, duration: 0.5, ease: 'power3.inOut'
+    }, '-=0.55')
+
+    /* THANK YOU */
+    .to(en, {
+      opacity: 1, duration: 0.5, ease: 'power3.out'
+    }, '-=0.6')
+
+    /* PHASE 2 — HOLD */
+    .to({}, { duration: 2.5 })
+
+    /* PHASE 3 — EXIT */
+    .to(en,    { opacity: 0, duration: 0.325, ease: 'power2.in' })
+    .to(hl,    { scaleX: 0, duration: 0.25, ease: 'power2.in' }, '<0.05')
+    .to(chars, {
+      opacity: 0, y: '-10%',
+      duration: 0.35,
+      stagger: { each: 0.14, from: 'end' },
+      ease: 'power2.in'
+    }, '<0.08')
+    .to([label, divider], { opacity: 0, duration: 0.225, ease: 'power2.in' }, '<0.1')
+    .to(spotlight, {
+      opacity: 0, x: 0,
+      duration: 0.45, ease: 'power2.in'
+    }, '<0.1')
+
+    /* PHASE 4 — RESET */
+    .to({}, { duration: 0.275 })
+    .set(chars,    { y: '112%', opacity: 0 })
+    .set(hl,       { scaleX: 0 })
+    .set(en,       { opacity: 0 })
+    .set([spotlight, divider, label], { opacity: 0 })
+    .set(spotlight, { x: 0 });
+}
+
+if (document.readyState === 'complete') { reveal(); }
+else {
+  window.addEventListener('load', reveal, { once: true });
+  setTimeout(reveal, 1800);
+}
+</script>
+</body>
+</html>
